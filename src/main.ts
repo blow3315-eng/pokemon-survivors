@@ -10,7 +10,7 @@ import type { BugCrash } from './game/bugReport'
 import { playCry, playSfx, unlockAudio, type Sfx } from './engine/audio'
 import { castSound } from './ui/castSounds'
 import { createInput } from './engine/input'
-import type { Vec } from './engine/math'
+import { formatTime, type Vec } from './engine/math'
 import { currentTheme, duckMusic, playTheme, type ThemeId } from './engine/music'
 import { devLobbyTheme, leaveLobby, lobbyTheme } from './lobbyMusic'
 import { advancePacer, pacer, resetPacer } from './engine/pacing'
@@ -187,6 +187,7 @@ import { festivalSprites, KECLEON_DEX, type PlazaFestival, type ShopLevel } from
 import { weatherIcon } from './render/weather'
 import { formatDay, formatPokeDollars, loadLocale, locale, LOCALES, t, type Messages } from './i18n'
 import { h, later, rich } from './ui/dom'
+import { clearRunSave, peekRunSave, takeRunSave, writeRunSave, type RunSaveInfo } from './runSave'
 import { setActivePad } from './ui/inputLabels'
 import { watchCursorMode } from './ui/cursorMode'
 import { detectKeyLayout } from './ui/keyLayout'
@@ -232,7 +233,7 @@ import { halloweenScreen } from './ui/halloween'
 import { pokedexScreen } from './ui/pokedex'
 import { profileEditor, profileScreen } from './ui/profile'
 import { rankingScreen, rankPanel } from './ui/ranking'
-import { confirmDialog, flashScreen, levelUp, pauseMenu, results, textBox, type Screen } from './ui/screens'
+import { choiceDialog, confirmDialog, flashScreen, levelUp, pauseMenu, results, textBox, type Screen } from './ui/screens'
 import { itemSwap } from './ui/itemSwap'
 import { dropItem, needsSwap } from './game/itemDrop'
 import { abilityPick, branchPick } from './ui/abilityPick'
@@ -1530,6 +1531,7 @@ const endRun = () => {
   if (run.tutorial) return endTutorial(run, run.tutorial)
   if (run.training) return endDojo(run, run.training)
   if (run.rush) return endRushRun(run)
+  if (regularRun(run)) clearRunSave()
   bankRun(run, wonRun(run.game))
   reportRun(run)
   rankRun(run)
@@ -1730,6 +1732,145 @@ const loadRunSheets = async (families: readonly Variant[], opening: readonly Dex
 /** Set while `startRun` loads a run. */
 let launching = false
 
+/* ---------------- Save and resume (`runSave.ts`) ---------------- */
+
+/** A regular solo run: not co-op, the Dojo, the Rings, the tutorial nor the Desafio do dia (those are never saved). */
+const regularRun = (r: Run) => !r.coop && !r.training && !r.rush && !r.tutorial && !r.challenge
+
+/** A run that can be saved now: a regular one still going. */
+const savable = (r: Run) => regularRun(r) && r.game.phase !== 'gameover' && r.game.phase !== 'victory'
+
+/** The shell's side of a run a save keeps: what it banked and recorded so far, and what it streams. */
+type RunShell = Pick<Run, 'paid' | 'candies' | 'nuts' | 'mythical' | 'missionsBefore' | 'recorded' | 'unlocked' | 'reward' | 'rewardEggs' | 'rewardItems' | 'hatchery' | 'convertedEggs' | 'dexBase' | 'recorder' | 'bestBefore' | 'sprites'>
+
+const shellOf = (r: Run): RunShell => ({
+  paid: r.paid,
+  candies: r.candies,
+  nuts: r.nuts,
+  mythical: r.mythical,
+  missionsBefore: r.missionsBefore,
+  recorded: r.recorded,
+  unlocked: r.unlocked,
+  reward: r.reward,
+  rewardEggs: r.rewardEggs,
+  rewardItems: r.rewardItems,
+  hatchery: r.hatchery,
+  convertedEggs: r.convertedEggs,
+  dexBase: r.dexBase,
+  recorder: r.recorder,
+  bestBefore: r.bestBefore,
+  sprites: r.sprites,
+})
+
+const saveRun = (r: Run) => {
+  try {
+    return savable(r) && writeRunSave(r.game, shellOf(r))
+  } catch {
+    return false
+  }
+}
+
+/** The page is going away or hidden: a regular run still going is saved, and one that's over takes any old save with it. */
+const keepRun = (r: Run) => {
+  if (!regularRun(r)) return
+  if (savable(r)) saveRun(r)
+  else clearRunSave()
+}
+
+/**
+ * The pause menu's Salvar e sair: saves the run and leaves it without ending
+ * it, so nothing is banked, ranked or reported now; the ₽, eggs and records it
+ * already banked stay banked, and the save carries what it did (`paid`...),
+ * so resuming banks only the rest.
+ */
+const saveAndQuit = (r: Run) => {
+  if (run !== r) return
+  if (!saveRun(r)) return news(t().runSave.failed, 3600, 'runSave')
+  ranOnStaleJit = staleJit
+  r.overlay?.dispose()
+  r.closeText?.()
+  r.hud.dispose()
+  clearToasts(ui)
+  takeOffLooks()
+  run = null
+  syncRunWatch()
+  afterRun(() => showMenu())
+}
+
+/** Play with a saved run waiting: Continue resumes it, New run deletes it and starts `starter`, Back stays in the menus. */
+const askResume = (saved: RunSaveInfo, starter: PlayableId) => {
+  const m = t().runSave
+  const name = PLAYABLE[saved.starter as PlayableId]?.name ?? saved.starter
+  const dialog = choiceDialog(ui, input, m.ask(name, formatTime(saved.time)), [m.resume, m.fresh, m.back], (i) => {
+    dialog.dispose()
+    if (i === 0) return void resumeRun()
+    if (i === 1) {
+      clearRunSave()
+      return void startRun(starter)
+    }
+    showMenu(starter)
+  }, m.note)
+  setScreen(dialog)
+}
+
+/**
+ * Brings a saved run back, paused: the game as it was, with the shell's side
+ * of it. It plays unranked (the ranking re-simulates a run from its start, in
+ * one go), and its start isn't announced again.
+ */
+const resumeRun = async () => {
+  if (launching) return
+  launching = true
+  try {
+    if (reloadForDeploy) return location.reload()
+    setScreen(null)
+    endRun()
+    if (ranOnStaleJit) return reloadFresh()
+    const saved = takeRunSave<RunShell>()
+    if (!saved) {
+      showMenu()
+      return void later(() => toast(ui, t().runSave.failed, 3600, 'runSave'))
+    }
+    wonLastRun = false
+    launchStep('ticket')
+    const loading = loadingScreen()
+    ui.append(loading)
+    const { game, shell } = saved
+    // The shell's own view, which follows the window (the save holds a copy of it).
+    game.view = view
+    if (game.phase === 'playing') game.phase = 'paused'
+    const me = localPlayer(game)
+    const need = runSprites(game, shell.sprites.needs, shell.sprites.always)
+    await loadRunSheets([...familySheets(me.starter, me.shiny), ...need.extras], [...new Set(need.stream.map((v) => v.dex))])
+    loading.remove()
+    run = {
+      ...shell,
+      game,
+      hud: runHud(game),
+      overlay: null,
+      shown: null,
+      closeText: null,
+      reported: false,
+      ranked: null,
+      rank: null,
+      challenge: null,
+      companion: runCompanion(me),
+      coop: null,
+      training: null,
+      rush: null,
+    }
+    wearOwnLook()
+    syncSprites()
+    resetMemoryPeaks()
+    resetRunFrames(frames)
+    awaitFirstFrame()
+    news(t().runSave.resumed, 3200, 'runSave')
+  } finally {
+    launching = false
+    if (!run) launchStep(null)
+  }
+}
+
 /**
  * Loads the starter's evolution line and the first stage's species, then starts
  * a fresh run: a regular one from the save (upgrades, the Bag's armed items),
@@ -1741,6 +1882,9 @@ let launching = false
  */
 const startRun = async (starter: PlayableId, daily: ChallengeRun | null = null) => {
   if (launching) return
+  // A saved run waits (`runSave.ts`): Play asks first whether to go on with it.
+  const saved = daily ? null : peekRunSave()
+  if (saved) return askResume(saved, starter)
   launching = true
   try {
     await launchRun(starter, daily)
@@ -2426,10 +2570,13 @@ const syncOverlay = (r: Run) => {
         settings: (back) => runSettings(r, back),
         report: bugReportsEnabled ? (back) => bugReportForm(ui, input, back) : null,
         drop,
+        save: savable(r) ? () => g.phase === 'paused' && saveAndQuit(r) : undefined,
       })
       break
     case 'gameover':
     case 'victory':
+      // The run is over: a save taken earlier (the tab hidden mid-run) must never bring it back.
+      if (regularRun(r)) clearRunSave()
       if (r.rush) {
         const rush = r.rush
         rush.banked ??= bankRush(g, rush)
@@ -3320,6 +3467,8 @@ document.addEventListener('visibilitychange', () => {
   // An Arena match's report as it stands, for the next page load if this one never comes back (`gone`).
   if (document.hidden && run?.coop) holdVersus(run.coop)
   if (document.hidden && !run?.coop && run?.game.phase === 'playing') run.game.phase = 'paused'
+  // A phone may close a hidden tab for good: the run is saved now, to resume from Play (`runSave.ts`).
+  if (document.hidden && run) keepRun(run)
   if (document.hidden && !run?.coop) letGoWhileHidden()
   if (!document.hidden) cameBack()
 })
@@ -3337,6 +3486,7 @@ window.addEventListener('focus', () => cameBack())
 window.addEventListener('pagehide', () => {
   endQueueAttempt({ result: 'left' }, null, true)
   if (!run) return
+  keepRun(run)
   if (!run.coop) return reportRun(run, null, true)
   reportVersus(run.coop, 'left', true)
   reportNet(run.coop, 'unload')

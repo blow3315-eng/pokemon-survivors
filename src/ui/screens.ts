@@ -730,6 +730,19 @@ export const confirmDialog = (
   return { el, dispose: () => (nav.off(), offEsc(), el.remove()) }
 }
 
+/**
+ * A question with a few answers side by side (the first is the default);
+ * Esc and Backspace pick the last one, so put the way back there.
+ */
+export const choiceDialog = (root: HTMLElement, input: Input, text: string, answers: readonly string[], onAnswer: (index: number) => void, note?: string): Screen => {
+  const buttons = answers.map((a) => h('button', { class: 'btn' }, a))
+  const nav = menu(input, buttons, onAnswer, { horizontal: true, initial: 0 })
+  const offEsc = input.onKey((k) => (k === 'Escape' || k === 'Backspace') && onAnswer(answers.length - 1))
+  const el = h('div', { class: 'screen dim' }, h('div', { class: 'dialog box pop', role: 'alertdialog', 'aria-label': text }, h('div', { class: 'dialog-title' }, text), note && h('p', { class: 'dialog-note' }, note), h('div', { class: 'buttons' }, ...buttons)))
+  root.append(el)
+  return { el, dispose: () => (nav.off(), offEsc(), el.remove()) }
+}
+
 /** The Arena menu's "Render-se": live with the match (too early, the team's cooldown, a vote running), usable only when ready. */
 const surrenderButton = (g: Game) => {
   const button = h('button', { class: 'btn' })
@@ -766,6 +779,8 @@ type PauseActions = {
   surrender?: () => void
   /** Largar item: lets go of the held item at `index`, once confirmed (`dropItem`; recorded, or a tick entry in co-op). */
   drop?: (index: number) => void
+  /** Salvar e sair: saves the run for later and leaves it (`runSave.ts`); absent for runs that can't be saved. */
+  save?: () => void
 }
 
 export const pauseMenu = (root: HTMLElement, input: Input, g: Game, actions: PauseActions): Screen => {
@@ -849,7 +864,8 @@ export const pauseMenu = (root: HTMLElement, input: Input, g: Game, actions: Pau
     const reportButton = report && h('button', { class: 'btn' }, m.reportBug)
     const quit = h('button', { class: 'btn' }, g.versus ? t().versus.menu.leave : coop ? cm.leave : m.quit)
     const giveUp = g.versus && actions.surrender ? surrenderButton(g) : null
-    const buttons = [resume, ...(sound ? [sound] : []), settingsButton, ...(reportButton ? [reportButton] : []), ...(giveUp ? [giveUp] : []), quit]
+    const saveButton = actions.save && h('button', { class: 'btn' }, t().runSave.saveQuit)
+    const buttons = [resume, ...(sound ? [sound] : []), settingsButton, ...(reportButton ? [reportButton] : []), ...(giveUp ? [giveUp] : []), ...(saveButton ? [saveButton] : []), quit]
     // Co-op: the teammates' builds, to read and coordinate while the run goes on.
     const builds = coop && teamBuilds(g, localPlayer(g))
     nav?.off()
@@ -865,6 +881,7 @@ export const pauseMenu = (root: HTMLElement, input: Input, g: Game, actions: Pau
       if (pressed === reportButton && report) later(() => openSub(report, i))
       // Quitting opens the partner select, which would take that same press as its pick and start the run again.
       if (pressed === quit) later(coop ? () => confirmLeave(i) : actions.quit)
+      if (pressed === saveButton && actions.save) later(actions.save)
       if (pressed === giveUp && surrenderGate(g, localPlayer(g)).state === 'ready') later(() => confirmSurrender(i))
     }, { initial: focus })
     el.replaceChildren(
