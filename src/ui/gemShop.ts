@@ -14,7 +14,7 @@ import { blitPacked, context2d, textSprite } from '../engine/pixelart'
 import { brasiliaDay } from '../game/day'
 import { awaitCheckout, buyCosmetic, fetchGems, fetchReceipts, gemsEnabled, gemsFaked, gemsSignedIn, knownGems, livePromo, onGems, openCheckout, ownedSet, promoDay, reportCancel, saveLook, type CheckoutFrom, type CheckoutReturn } from '../gems'
 import type { GemLedgerEntry, GemsStatus } from '../game/gems'
-import { formatNumber, locale, LOCALES, t } from '../i18n'
+import { formatNumber, localeTag, t } from '../i18n'
 import { createFxPreview } from '../render/arenaFx'
 import { drawPlateBar, drawPlateTag } from '../render/arenaPlates'
 import { gemIconUrl, lockIconUrl, slotIconUrl } from '../render/gemArt'
@@ -61,7 +61,7 @@ const TURN_ORDER: readonly Dir8[] = [0, 7, 6, 5, 4, 3, 2, 1]
 
 const isWearable = (slot: CatalogSlot): slot is WearableSlot => (WEARABLE_SLOTS as readonly CatalogSlot[]).includes(slot)
 
-export const tag = () => LOCALES[locale()].tag
+export const tag = () => localeTag()
 
 /** Children with the absent ones (null) left out, for `append` and `replaceChildren`. */
 export const present = (...nodes: (Node | null)[]) => nodes.filter((n): n is Node => n !== null)

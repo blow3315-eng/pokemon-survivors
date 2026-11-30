@@ -2,7 +2,7 @@ import { accountState } from '../account'
 import { fetchMyCreator, knownCreator, sendCreatorRequest } from '../creator'
 import { playSfx } from '../engine/audio'
 import type { Input } from '../engine/input'
-import { LOCALES, locale, t } from '../i18n'
+import { localeTag, t } from '../i18n'
 import { CREATOR, CREATOR_PLATFORMS, type CreatorLink, type CreatorRequest } from '../net/creatorTag'
 import { h, later } from './dom'
 import type { Screen } from './screens'
@@ -50,7 +50,7 @@ export const creatorRowLabel = () => {
   return status === 'pending' ? m.pending : status === 'approved' ? m.approved : m.ask
 }
 
-const day = (iso: string) => new Date(iso).toLocaleDateString(LOCALES[locale()].tag, { day: '2-digit', month: '2-digit', year: 'numeric' })
+const day = (iso: string) => new Date(iso).toLocaleDateString(localeTag(), { day: '2-digit', month: '2-digit', year: 'numeric' })
 
 /**
  * The request sheet (from the Trainer Card): what the tag brings, the last

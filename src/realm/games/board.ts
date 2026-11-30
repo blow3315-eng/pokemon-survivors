@@ -1,7 +1,7 @@
 import { MINIGAMES, type MinigameId } from '../../data/minigames'
 import { playSfx } from '../../engine/audio'
 import { addDays } from '../../game/day'
-import { LOCALES, locale, t } from '../../i18n'
+import { localeTag, t } from '../../i18n'
 import { h } from '../../ui/dom'
 import type { Screen } from '../../ui/screens'
 import { fetchGameBoard } from '../api'
@@ -28,7 +28,7 @@ const periodCaption = (board: GameBoard) => {
   const b = t().minigames.board
   if (board.period === 'day') return b.dayCaption
   // The keys are calendar days: format them at noon UTC so no time zone moves them.
-  const f = new Intl.DateTimeFormat(LOCALES[locale()].tag, { day: 'numeric', month: 'short', timeZone: 'UTC' })
+  const f = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'short', timeZone: 'UTC' })
   const at = (day: string) => f.format(new Date(`${day}T12:00:00Z`))
   return b.weekCaption(at(board.start), at(addDays(board.start, 6)))
 }

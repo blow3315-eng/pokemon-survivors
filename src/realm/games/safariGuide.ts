@@ -1,6 +1,6 @@
 import { assetUrl } from '../../assets'
 import { SAFARI_HABITAT_IDS, type SafariHabitat } from '../../data/safari'
-import { LOCALES, formatDecimal, formatPokeDollars, locale, t } from '../../i18n'
+import { formatDecimal, formatPokeDollars, localeTag, t } from '../../i18n'
 import { closeIcon } from '../../render/art'
 import { h } from '../../ui/dom'
 import { CONTEST, SAFARI, type SafariRarity } from './safari.rules'
@@ -56,7 +56,7 @@ export const markGuideSeen = () => {
 }
 
 const percent = (x: number, sign = false) =>
-  new Intl.NumberFormat(LOCALES[locale()].tag, { style: 'percent', maximumFractionDigits: 0, signDisplay: sign ? 'exceptZero' : 'auto' }).format(x)
+  new Intl.NumberFormat(localeTag(), { style: 'percent', maximumFractionDigits: 0, signDisplay: sign ? 'exceptZero' : 'auto' }).format(x)
 
 const times = (x: number) => `×${formatDecimal(x, 2)}`
 

@@ -8,7 +8,7 @@ import { MEDALS } from '../data/achievements'
 import { RIBBON_TIERS, ribbonCounts } from '../game/ribbons'
 import type { SupporterTier } from '../game/supporters'
 import { trainerAvatar } from '../game/trainer'
-import { formatNumber, LOCALES, locale, t } from '../i18n'
+import { formatNumber, localeTag, t } from '../i18n'
 import { discordIcon, medalIcon, ogIcon, pokeballIcon, ribbonIcon, supporterIcon } from '../render/art'
 import { portraitUrl } from '../render/sprites'
 import { ERA1_MARKS, frameArtUrl, titleMark } from '../render/cosmetics'
@@ -90,7 +90,7 @@ export const trainerChip = (input: Input, opts: { onOpen: () => void }) => {
 }
 
 /** Month and year of a date, in the current language (`10/2026`). */
-const monthYear = (iso: string) => new Date(iso).toLocaleDateString(LOCALES[locale()].tag, { month: '2-digit', year: 'numeric' })
+const monthYear = (iso: string) => new Date(iso).toLocaleDateString(localeTag(), { month: '2-digit', year: 'numeric' })
 
 /** One row under the card: a label, maybe an icon (`wide`: Discord's, not square), and what it opens. `tone: 'out'` is the red sign out; `fresh`, a NOVO tag. */
 type Row = { label: string; run: () => void; icon?: string; wide?: boolean; tone?: 'out'; fresh?: boolean }

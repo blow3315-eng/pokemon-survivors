@@ -16,7 +16,7 @@ import { DISCORD_GIFT } from '../game/gifts'
 import { missionStatus } from '../game/missions'
 import { pendingPicks, playsShiny } from '../game/shinyPicks'
 import { pollToVote, supporterCount, tierRank, type WallEntry } from '../game/supporters'
-import { formatNumber, LOCALES, locale, t, formatDay } from '../i18n'
+import { formatDay, formatNumber, locale, localeTag, t } from '../i18n'
 import { arenaIcon, bulbIcon, chevronIcon, coopIcon, discordIcon, eggsIcon, friendEggIcon, gearIcon, giftIcon, gridIcon, heartIcon, helpIcon, itemIcon, medalIcon, moveIcon, newsIcon, patreonIcon, pokeballIcon, radioIcon, rankingIcon, ribbonIcon, shopIcon, socialIcon, sparkleIcon, supporterIcon, surveyIcon } from '../render/art'
 import { CAFE_PATRONS, cafeBubbles, cafePose, newCafePose } from '../render/cafeLife'
 import { logoScale, titleLogo } from '../render/logo'
@@ -1156,7 +1156,7 @@ export const titleScreen = (
       pressable(raid.el, 'raid'),
       ...(ultraBadge ? [] : [ultra()]),
     ]
-    const date = today().toLocaleDateString(LOCALES[lang].tag, { weekday: 'short', day: 'numeric', month: 'short' })
+    const date = today().toLocaleDateString(localeTag(), { weekday: 'short', day: 'numeric', month: 'short' })
     const festival = festivalCardShows() ? pressable(kind === 'wide' ? festivalCard() : festivalBanner(), 'festival') : null
     const todayEl = h(
       'section',

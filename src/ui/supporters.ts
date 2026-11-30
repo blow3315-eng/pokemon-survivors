@@ -11,7 +11,7 @@ import { canWalkWith, companionForm, hallOf, isSupporter, mayVote, parseCode, po
 import { isSpecialCompanion, SPECIAL_COMPANION_IDS } from '../data/companions'
 import { brasiliaDay } from '../game/day'
 import { pumpkinOfferOpen } from '../game/halloween'
-import { formatDay, formatNumber, LOCALES, locale, t } from '../i18n'
+import { formatDay, formatNumber, localeTag, t } from '../i18n'
 import { context2d } from '../engine/pixelart'
 import { eggIcon, giftIcon, heartIcon, medalIcon, ogIcon, pokeballIcon, sparkleIcon, supporterIcon } from '../render/art'
 import { pumpkinHeartIcon } from '../render/halloweenArt'
@@ -42,7 +42,7 @@ type Action = { label: string; run: () => void }
 export type HallOpen = 'pick' | { poll: PollKind }
 
 /** A date of the account's history, in the current language (`14/10/2026`). */
-const longDay = (iso: string) => new Date(iso).toLocaleDateString(LOCALES[locale()].tag, { day: '2-digit', month: '2-digit', year: 'numeric' })
+const longDay = (iso: string) => new Date(iso).toLocaleDateString(localeTag(), { day: '2-digit', month: '2-digit', year: 'numeric' })
 
 /* ---------------- Spatial navigation ---------------- */
 

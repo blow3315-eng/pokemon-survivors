@@ -1,7 +1,7 @@
 import { STAMP_IDS, STAMP_MILESTONES, STAMPS, isStampId, type StampGroup, type StampId, type StampTier } from '../data/realmStamps'
 import { playSfx } from '../engine/audio'
 import type { Input } from '../engine/input'
-import { locale, LOCALES, t } from '../i18n'
+import { localeTag, t } from '../i18n'
 import type { RealmBook } from '../net/realmApi'
 import { fetchBook } from '../realm/api'
 import { stampProgress } from '../realm/stamps'
@@ -64,7 +64,7 @@ export type RealmBookOpts = {
   read?: () => void
 }
 
-const dateOf = (at: number) => new Date(at).toLocaleDateString(LOCALES[locale()].tag, { day: '2-digit', month: '2-digit', year: 'numeric' })
+const dateOf = (at: number) => new Date(at).toLocaleDateString(localeTag(), { day: '2-digit', month: '2-digit', year: 'numeric' })
 
 export const openRealmBook = (root: HTMLElement, input: Input, opts: RealmBookOpts): Screen => {
   const m = () => t().realm.stamps

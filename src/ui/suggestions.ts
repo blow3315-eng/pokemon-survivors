@@ -4,7 +4,7 @@ import { isAdmin } from '../admin'
 import { playSfx } from '../engine/audio'
 import type { Input } from '../engine/input'
 import { BOARD_COLUMNS, boardColumns, isVotable, nextVote, parseSuggestionDraft, SUGGESTION, withVote, type BoardColumn, type Suggestion, type SuggestionStatus } from '../game/suggestions'
-import { formatNumber, LOCALES, locale, t } from '../i18n'
+import { formatNumber, localeTag, t } from '../i18n'
 import { bulbIcon } from '../render/art'
 import { fetchSuggestions, postSuggestion, setSuggestionStatus, voteSuggestion } from '../suggestions'
 import { h, later } from './dom'
@@ -35,14 +35,14 @@ const CONFIRM_MS = 4000
 /** How long ago `iso` was, in the current language ("há 3 dias", "3 days ago"). */
 const ago = (iso: string) => {
   const seconds = (Date.parse(iso) - Date.now()) / 1000
-  const format = new Intl.RelativeTimeFormat(LOCALES[locale()].tag, { numeric: 'auto' })
+  const format = new Intl.RelativeTimeFormat(localeTag(), { numeric: 'auto' })
   const units = [['year', 31_536_000], ['month', 2_592_000], ['week', 604_800], ['day', 86_400], ['hour', 3600], ['minute', 60]] as const
   const unit = units.find(([, size]) => Math.abs(seconds) >= size)
   return unit ? format.format(Math.round(seconds / unit[1]), unit[0]) : format.format(0, 'second')
 }
 
 /** A date in the current language (`14/10/2026`). */
-const longDay = (iso: string) => new Date(iso).toLocaleDateString(LOCALES[locale()].tag, { day: '2-digit', month: '2-digit', year: 'numeric' })
+const longDay = (iso: string) => new Date(iso).toLocaleDateString(localeTag(), { day: '2-digit', month: '2-digit', year: 'numeric' })
 
 /** What the arrows reach, and a key that finds it again after a redraw. `column`: the board column it sits in (Q/E jump between them). */
 type Item = { el: HTMLElement; key: string; column?: BoardColumn }

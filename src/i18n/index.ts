@@ -123,6 +123,9 @@ export const locale = (): Locale => (current === 'ko' ? 'en' : current)
 /** The language on show, Korean included. */
 export const gameLocale = () => current
 
+/** The language tag dates and numbers are written in (`ko-KR` for Korean, which `locale` sends as English). */
+export const localeTag = () => GAME_LOCALES[current].tag
+
 /**
  * Messages of the current language. Call it at render time, so a language switch shows up on the next render.
  * Empty until `loadLocale(locale())` lands: `main.ts` waits for it before booting. Never wait for it with a

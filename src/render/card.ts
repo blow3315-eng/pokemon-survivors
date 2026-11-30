@@ -6,7 +6,7 @@ import type { BackgroundId, FrameId } from '../data/style'
 import type { Difficulty } from '../game/difficulty'
 import type { RunRanks } from '../game/ranking'
 import { RIBBON_TIERS, type RibbonTier } from '../game/ribbons'
-import { formatNumber, locale, LOCALES, t } from '../i18n'
+import { formatNumber, localeTag, t } from '../i18n'
 import { medalSprite, outlined, PICKUPS, ribbonSprite, SPARKLE } from './art'
 import { CARD_BACKGROUNDS, CARD_FRAMES, DEFAULT_CARD_STYLE, ERA1_MARKS, type BallArt, type CardBackground, type CardFrame, type CardStyle } from './cosmetics'
 import { titleLogo } from './logo'
@@ -618,7 +618,7 @@ const header = async (ctx: CanvasRenderingContext2D, frame: CardFrame, right: (x
 const HEADER_H = 46
 
 /** Day, month and year in the current language. */
-const cardDate = (d: Date) => d.toLocaleDateString(LOCALES[locale()].tag, { day: '2-digit', month: '2-digit', year: 'numeric' })
+const cardDate = (d: Date) => d.toLocaleDateString(localeTag(), { day: '2-digit', month: '2-digit', year: 'numeric' })
 
 /** Blocks stacked between the header and the footer, the spare height spread between them. */
 const stack = (heights: readonly number[], top: number, bottom: number) => {

@@ -4,7 +4,7 @@ import { playSfx } from '../engine/audio'
 import type { Input } from '../engine/input'
 import { musicLevels } from '../engine/music'
 import { context2d } from '../engine/pixelart'
-import { LOCALES, locale, t } from '../i18n'
+import { localeTag, t } from '../i18n'
 import { onRadio, openTracks, radio, radioSounding, radioUnlocks, setRadio } from '../radio'
 import { cycleRepeat, dequeue, enqueue, isUnlocked, moveInQueue, nowPlaying, playList, playNow, previous, RADIO_WHERE, skip, toggleFavorite, type RadioState } from '../radioRules'
 import { lockIcon, radioIcon, radioKitIcon, radioStarIcon, type RadioKitIcon } from '../render/art'
@@ -151,7 +151,7 @@ const lockLine = (track: RadioEntry) => {
   if (un.kind !== 'legend') return m.lockHeard
   const names = un.ids.map((id) => ENEMIES[id].name)
   const shown = names.length > 4 ? [...names.slice(0, 3), '…'] : names
-  return m.lockLegend(new Intl.ListFormat(LOCALES[locale()].tag, { type: 'disjunction' }).format(shown))
+  return m.lockLegend(new Intl.ListFormat(localeTag(), { type: 'disjunction' }).format(shown))
 }
 
 /**

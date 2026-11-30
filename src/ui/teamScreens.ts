@@ -11,7 +11,7 @@ import { MOVES } from '../game/moves'
 import { localPlayer, phaseOf } from '../game/players'
 import { resolveSpecial } from '../game/special'
 import type { DamageSource, Game, GameEvent, Player } from '../game/types'
-import { formatNumber, formatPokeDollars, locale, LOCALES, t } from '../i18n'
+import { formatNumber, formatPokeDollars, localeTag, t } from '../i18n'
 import { abilityIcon } from '../render/abilityArt'
 import { coinIcon, moveIcon, sparkleIcon, teamBallIcon } from '../render/art'
 import { specialIcon } from '../render/specialFx'
@@ -186,7 +186,7 @@ const END_GUARD_MS = 900
 
 /** A big number in short form for the cards (12,3 mil · 12.3K). */
 const compact = (n: number) =>
-  n < 10000 ? formatNumber(n) : new Intl.NumberFormat(LOCALES[locale()].tag, { notation: 'compact', maximumFractionDigits: 1 }).format(n)
+  n < 10000 ? formatNumber(n) : new Intl.NumberFormat(localeTag(), { notation: 'compact', maximumFractionDigits: 1 }).format(n)
 
 /** Icon and name of a damage source of `s`'s (their own special and Ability, not the local player's). */
 const sourceOf = (g: Game, s: PlayerStats, id: DamageSource) => {

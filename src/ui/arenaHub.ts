@@ -8,7 +8,7 @@ import { playSfx } from '../engine/audio'
 import { formatTime } from '../engine/math'
 import type { Input } from '../engine/input'
 import { matchesToRanked, mayQueue, queueHold, seasonAt, seasonById, tierOf, type ArenaHistoryEntry, type ArenaLeaderboardRow, type ArenaProfile, type FairPlayView, type Season, type TierView } from '../game/arenaRank'
-import { formatNumber, locale, LOCALES, t } from '../i18n'
+import { formatNumber, localeTag, t } from '../i18n'
 import { arenaIconUrl, tierBallUrl } from '../render/arenaArt'
 import { gemIconUrl, slotIconUrl } from '../render/gemArt'
 import type { VersusPick } from '../data/versus'
@@ -82,7 +82,7 @@ const nextName = (view: TierView) => (view.next === null ? null : tierName(tierO
 const PAGE = 20
 
 /** A match's moment, short: day, month and time in this language. */
-const when = (ms: number) => new Date(ms).toLocaleString(LOCALES[locale()].tag, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+const when = (ms: number) => new Date(ms).toLocaleString(localeTag(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
 
 
 /** When season 1 starts, in this player's own time and language ("02/11, 00:00"). */

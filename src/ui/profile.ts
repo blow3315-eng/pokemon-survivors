@@ -13,7 +13,7 @@ import { pumpkinHeartIcon } from '../render/halloweenArt'
 import { portraitUrl } from '../render/sprites'
 import { fetchProfile, profileUrl, setFollow } from '../ranking'
 import { gameDex } from '../site/pokedex'
-import { LOCALES, locale, t } from '../i18n'
+import { localeTag, t } from '../i18n'
 import { h, later } from './dom'
 import { today } from './save'
 import { creatorLinks, creatorBadge } from './creatorTag'
@@ -32,7 +32,7 @@ export const runForm = (run: RunPokemon) => formAt(run.starter, runBranch(run.st
 export const runPortrait = (run: RunPokemon) => portraitUrl(runForm(run).dex)
 
 /** Day and month of a run, in the current language (`14/10`, `10/14`), with the year for `long`. */
-const runDay = (iso: string, long = false) => new Date(iso).toLocaleDateString(LOCALES[locale()].tag, { day: '2-digit', month: '2-digit', ...(long ? { year: 'numeric' } : {}) })
+const runDay = (iso: string, long = false) => new Date(iso).toLocaleDateString(localeTag(), { day: '2-digit', month: '2-digit', ...(long ? { year: 'numeric' } : {}) })
 
 /**
  * A supporter's badge icon: the heart (rose, or gold for the gold tier), or

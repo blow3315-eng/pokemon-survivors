@@ -3,17 +3,17 @@ import { GEM_PATREON } from '../data/gems'
 import { PATREON_TIERS, PATREON_URL } from '../data/supporters'
 import { playSfx } from '../engine/audio'
 import { nextCharge, SUPPORTER_TIERS, type SupporterTier } from '../game/supporters'
-import { formatNumber, locale, LOCALES, t } from '../i18n'
+import { formatNumber, localeTag, t } from '../i18n'
 import { gemIconUrl } from '../render/gemArt'
 import { knownStatus, linkPatreon } from '../supporters'
 import { h, later } from './dom'
 
 /** A tier's monthly price, whole dollars in the player's language (`US$ 5`). */
 const usd = (tier: SupporterTier) =>
-  new Intl.NumberFormat(LOCALES[locale()].tag, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(PATREON_TIERS[tier] / 100)
+  new Intl.NumberFormat(localeTag(), { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(PATREON_TIERS[tier] / 100)
 
 /** A date as the player's language writes a day and month (`26/11`). */
-const dayMonth = (iso: string) => new Date(iso).toLocaleDateString(LOCALES[locale()].tag, { day: '2-digit', month: '2-digit', timeZone: 'UTC' })
+const dayMonth = (iso: string) => new Date(iso).toLocaleDateString(localeTag(), { day: '2-digit', month: '2-digit', timeZone: 'UTC' })
 
 /** The pledge's last charge and, while it's still ahead, the next: the day its gems land. */
 const chargeLine = (charged: string) => {

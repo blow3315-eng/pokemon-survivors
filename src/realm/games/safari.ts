@@ -9,7 +9,7 @@ import { eggIcon, medalIcon, sparkleIcon } from '../../render/art'
 import { manaphyEggIcon } from '../../render/manaphyEggArt'
 import { PLAZA, SAFARI_MAPS, TILE } from '../../data/safariMaps'
 import { playSfx } from '../../engine/audio'
-import { LOCALES, formatPokeDollars, locale, t } from '../../i18n'
+import { formatPokeDollars, localeTag, t } from '../../i18n'
 import type { SafariActed, SafariSession, SafariState } from '../../net/realmApi'
 import { closeIcon } from '../../render/art'
 import { loadSpecies, portraitUrl, walkSheet } from '../../render/sprites'
@@ -574,7 +574,7 @@ const start = (ctx: SoloCtx): GameRun => {
   const contestTab = () => {
     const w = m().contest
     const c = view!.contest
-    const day = new Intl.DateTimeFormat(LOCALES[locale()].tag, { weekday: 'long' }).format(nextContestDay(new Date()))
+    const day = new Intl.DateTimeFormat(localeTag(), { weekday: 'long' }).format(nextContestDay(new Date()))
     return [
       h(
         'div',
