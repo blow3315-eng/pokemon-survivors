@@ -372,6 +372,22 @@ export const KO_CORE: KoPart<Messages> = {
     },
   },
 
+  onboarding: {
+    moveKeys: (keys) => `*${keys}* 또는 *방향키*로 이동`,
+    movePad: '*왼쪽 스틱*으로 이동',
+    moveTouch: '*손가락을 끌어서* 이동',
+    auto: '기술은 저절로 나가요: 피하면서 레벨을 올리세요!',
+    saveTitle: '진행 상황 저장',
+    saveButton: '진행 상황 저장하기',
+    saveText: (money: string, dex: number) => `무료 계정을 만들면 *${money}*, 도감의 포켓몬 *${dex}*마리, *랭킹* 순위를 어느 기기에서든 유지할 수 있어요.`,
+    inAppTitle: '진행 상황을 저장하려면 브라우저에서 여세요',
+    inAppOpen: 'Chrome에서 열기',
+    inAppIos: '*...*을 누르고 *브라우저에서 열기*를 고르세요',
+    inAppSignIn: '이 앱 안에서는 Google 로그인이 안 돼요. 브라우저에서 게임을 열어 로그인하세요.',
+    framedSignIn: '로그인할 수 있게 새 탭에서 게임을 열었어요. 진행 상황도 그대로예요. 거기서 계속하세요.',
+    close: '닫기',
+  },
+
   runSave: {
     saveQuit: '저장하고 나가기',
     ask: (name, clock) => `${name}(으)로 저장한 판(${clock})을 이어할까요?`,
