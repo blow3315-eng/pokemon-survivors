@@ -203,3 +203,6 @@ export const localizeNames = (on: boolean) => {
       seen,
     )
 }
+
+/** A name drawn on its own (a speaker's, `ui/dialogue.ts`), in Korean while Korean is on. */
+export const shownName = (name: string) => (korean ? (koName(DICT, name) ?? name) : name)

@@ -7,6 +7,7 @@ import { KO_MOVE_DESCS_1 } from './ko/moveDescs1'
 import { KO_MOVE_DESCS_2 } from './ko/moveDescs2'
 import { KO_MOVE_DESCS_3 } from './ko/moveDescs3'
 import { KO_FAMILIES } from './ko/families'
+import { KO_LOBBY } from './ko/lobby'
 import { KO_LEGENDS } from './ko/legends'
 import { KO_MISSIONS } from './ko/missions'
 import { KO_MOVE_LINES_1 } from './ko/moveLines1'
@@ -48,7 +49,7 @@ const overlay = <T>(base: T, over: KoPart<T> | undefined): T => {
   return out as T
 }
 
-const PARTS: readonly KoPart<Messages>[] = [KO_CORE, KO_RUN, KO_DATA, KO_SPECIALS, KO_WORLD, KO_SHOP, KO_PLAZA, KO_MISSIONS, KO_LEGENDS, KO_FAMILIES]
+const PARTS: readonly KoPart<Messages>[] = [KO_CORE, KO_RUN, KO_DATA, KO_SPECIALS, KO_WORLD, KO_SHOP, KO_PLAZA, KO_MISSIONS, KO_LEGENDS, KO_FAMILIES, KO_LOBBY]
 
 type Fork = { readonly fork: readonly { readonly name: string; readonly desc: string }[] }
 

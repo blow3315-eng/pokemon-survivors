@@ -1,5 +1,6 @@
 import { playSfx } from '../engine/audio'
 import type { Input, RawPress } from '../engine/input'
+import { shownName } from '../i18n'
 import type { Emotion, Speaker } from './dialogue'
 import { h } from './dom'
 import { uiDpr, uiZoom } from './uiScale'
@@ -134,7 +135,7 @@ export const coachMarks = (
   const skip = h('button', { class: 'coach-skip', type: 'button' }, h('span', {}, words.skip), h('span', { class: 'key-hint' }, 'ESC'))
   const nextLabel = h('span', { class: 'arc-outline' })
   const next = h('button', { class: 'arc-btn arc-btn-small coach-next', type: 'button' }, nextLabel, h('span', { class: 'key-hint' }, 'ENTER'))
-  const name = h('b', { class: 'coach-name', style: `color:${speaker.color}` }, speaker.name)
+  const name = h('b', { class: 'coach-name', style: `color:${speaker.color}` }, shownName(speaker.name))
   const card = h(
     'div',
     { class: 'arc-card coach-card' },

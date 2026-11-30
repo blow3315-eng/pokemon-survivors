@@ -4,6 +4,7 @@ import { clamp } from '../engine/math'
 import { GAME_LOCALE_IDS, GAME_LOCALES, gameLocale, locale, setLocale, t, type GameLocale } from '../i18n'
 import { TRANSLATORS } from '../data/translators'
 import { bugReportsEnabled } from '../bugReport'
+import { saveCodeScreen } from './saveCode'
 import { bugReportForm } from './bugReport'
 import { openControls } from './controls'
 import { openRadio } from './radio'
@@ -292,6 +293,7 @@ export const openSettings = (root: HTMLElement, input: Input, onClose: () => voi
           languageRow(pickLanguage),
           // Away from a run (the lobby, the partner select): the training run again, then the lobby tour.
           ...(opts.tutorial ? [openRow(t().welcome.replay, opts.tutorial)] : []),
+          openRow(t().saveCode.open, () => showSub(saveCodeScreen)),
           choiceRow(m.theme, 'theme', THEMES, (mode) => m.themes[mode]),
           choiceRow(m.damageNumbers, 'damageNumbers', DAMAGE_NUMBERS, (mode) => m.damageModes[mode]),
           toggle(m.screenShake, (s) => s.screenShake, (on) => ({ screenShake: on })),

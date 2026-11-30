@@ -1,7 +1,7 @@
 import { assetUrl } from '../assets'
 import { playSfx } from '../engine/audio'
 import type { Input } from '../engine/input'
-import { t } from '../i18n'
+import { shownName, t } from '../i18n'
 import type { Dex } from '../render/sprites'
 import { h } from './dom'
 import { uiDpr } from './uiScale'
@@ -81,7 +81,7 @@ export const dialogue = (
 
   /** Shows the current line's speaker and portrait, with nothing typed yet. */
   const begin = () => {
-    name.textContent = speaker.name
+    name.textContent = shownName(speaker.name)
     name.style.color = speaker.color
     frame.replaceChildren(fitPortrait(speaker.portrait(line().emotion ?? 'Normal')))
     startedAt = performance.now()

@@ -1,7 +1,7 @@
 import type { KoPart } from '../ko'
 import type { Messages } from '../pt'
 
-/** The families', legends' and side features' words (generated from translation tables, keyed by message path). */
+/** Korean words generated from translation tables, keyed by message path. */
 export const KO_FAMILIES: KoPart<Messages> = {
   mart: {
     styles: {

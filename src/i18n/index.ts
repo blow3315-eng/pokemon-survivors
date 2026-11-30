@@ -63,10 +63,16 @@ let namesLoaded = false
  */
 const syncNames = async (l: GameLocale) => {
   if (l !== 'ko' && !namesLoaded) return
-  const { localizeNames } = await import('./koNames')
+  const names = await import('./koNames')
   namesLoaded = true
-  localizeNames(l === 'ko')
+  names.localizeNames(l === 'ko')
+  nameShown = names.shownName
 }
+
+let nameShown = (name: string) => name
+
+/** A name drawn on its own (a speaker's), in Korean while Korean is on; `koNames.ts` stays a lazy chunk. */
+export const shownName = (name: string) => nameShown(name)
 
 export const LOCALE_IDS = Object.keys(LOCALES) as Locale[]
 
@@ -115,7 +121,10 @@ const preferredLanguages = (): readonly string[] => {
   return page ? [page] : (globalThis.navigator?.languages ?? [])
 }
 
-let current: GameLocale = detectLocale(readSaved(), preferredLanguages())
+/** This fork plays in Korean until a language is picked in Ajustes (a classroom's Chromebooks may be set to any language). */
+const FIRST_LOCALE: GameLocale = 'ko'
+
+let current: GameLocale = detectLocale(readSaved(), [FIRST_LOCALE, ...preferredLanguages()])
 
 /** The site's language for the one on show (Korean has no site pages: its links go to the English ones). */
 export const locale = (): Locale => (current === 'ko' ? 'en' : current)

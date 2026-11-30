@@ -34550,3 +34550,10 @@ span.arena-hub-face {
 .creator-status.revoked {
   background: var(--dk-wash-red, #ffe8e8);
 }
+
+/* The progress code (Ajustes > Jogo): a long code that wraps anywhere. */
+.save-code {
+  word-break: break-all;
+  font-size: 0.8em;
+  line-height: 1.2;
+}

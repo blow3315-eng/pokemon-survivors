@@ -3,6 +3,7 @@ import type { DexRegion } from '../data/nationalDex'
 import { GALLOP_WORDS } from './gallop'
 import { ITEM_DROP_WORDS } from './itemDrop'
 import { RUN_SAVE_WORDS } from './runSave'
+import { SAVE_CODE_WORDS } from './saveCode'
 import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
 import { TUTORIAL_WORDS } from './tutorial'
@@ -1139,6 +1140,7 @@ export const es: Messages = {
 
   itemDrop: ITEM_DROP_WORDS.es,
   runSave: RUN_SAVE_WORDS.es,
+  saveCode: SAVE_CODE_WORDS.es,
   support: SUPPORT_WORDS.es,
   welcome: WELCOME_WORDS.es,
   tutorial: TUTORIAL_WORDS.es,
