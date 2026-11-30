@@ -1,7 +1,7 @@
 import { hasAudioSession, playSfx, quietly, setMix } from '../engine/audio'
 import { BUTTON_SIDES, STICK_EDGES, STICK_HEIGHTS, STICK_MODES, type Input } from '../engine/input'
 import { clamp } from '../engine/math'
-import { locale, LOCALE_IDS, LOCALES, setLocale, t, type Locale } from '../i18n'
+import { GAME_LOCALE_IDS, GAME_LOCALES, gameLocale, locale, setLocale, t, type GameLocale } from '../i18n'
 import { TRANSLATORS } from '../data/translators'
 import { bugReportsEnabled } from '../bugReport'
 import { bugReportForm } from './bugReport'
@@ -178,15 +178,15 @@ const uiScaleRows = (label: string, auto: string): Row[] => {
 }
 
 /** PT / EN / ES, picked on a tap or ← →. `pick` switches the language and must rebuild the screen. */
-const languageRow = (pick: (next: Locale) => void): Row => {
+const languageRow = (pick: (next: GameLocale) => void): Row => {
   const seg = segmented(
-    LOCALE_IDS.map((id) => ({ id, label: LOCALES[id].short, lang: LOCALES[id].tag, title: LOCALES[id].name })),
-    locale(),
+    GAME_LOCALE_IDS.map((id) => ({ id, label: GAME_LOCALES[id].short, lang: GAME_LOCALES[id].tag, title: GAME_LOCALES[id].name })),
+    gameLocale(),
     pick,
   )
   const el = h('div', { class: 'setting-row column', role: 'group', 'aria-label': t().language }, h('span', { class: 'setting-label' }, t().language), seg.el)
-  const step = (dir: -1 | 1) => pick(LOCALE_IDS[(LOCALE_IDS.indexOf(locale()) + dir + LOCALE_IDS.length) % LOCALE_IDS.length]!)
-  return { el, adjust: step, activate: () => step(1), sync: () => seg.set(locale()) }
+  const step = (dir: -1 | 1) => pick(GAME_LOCALE_IDS[(GAME_LOCALE_IDS.indexOf(gameLocale()) + dir + GAME_LOCALE_IDS.length) % GAME_LOCALE_IDS.length]!)
+  return { el, adjust: step, activate: () => step(1), sync: () => seg.set(gameLocale()) }
 }
 
 /** Opens a screen on top (the remap screen, the bug report form): Enter, a tap or →. */
@@ -256,8 +256,8 @@ export const openSettings = (root: HTMLElement, input: Input, onClose: () => voi
 
   const sync = () => rows.forEach((r) => r.sync())
 
-  const pickLanguage = (next: Locale) => {
-    if (next === locale()) return
+  const pickLanguage = (next: GameLocale) => {
+    if (next === gameLocale()) return
     playSfx('select')
     // Its messages load first (their own chunk; a failed load keeps the language). The rebuild lands after this key dispatch either way, so the new rows never receive the same press.
     void setLocale(next).then(

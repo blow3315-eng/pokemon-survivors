@@ -34,7 +34,7 @@ import { modIcon } from '../render/modFx'
 import { specialIcon } from '../render/specialFx'
 import { portraitUrl, sprites } from '../render/sprites'
 import { placeIcon } from '../render/places'
-import { formatNumber, formatPokeDollars, t } from '../i18n'
+import { formatNumber, formatPokeDollars, gameLocale, t } from '../i18n'
 import { supportPageUrl } from './supportLink'
 import { treatIcon } from '../render/halloweenArt'
 import { h, later } from './dom'
@@ -67,7 +67,8 @@ export type Screen = {
   scene?: (ctx: CanvasRenderingContext2D, dt: number, w: number, h: number) => void
 }
 
-export const typeBadge = (type: PokeType) => h('span', { class: 'type-badge', style: `--type:${TYPE_COLORS[type]}` }, type.toUpperCase())
+/** A type as a colored chip: its id in capitals, or its Korean name in Korean (which has no capitals). */
+export const typeBadge = (type: PokeType) => h('span', { class: 'type-badge', style: `--type:${TYPE_COLORS[type]}` }, gameLocale() === 'ko' ? t().types[type] : type.toUpperCase())
 
 /** The level a run is played on, as a colored chip (pause menu, results). */
 export const difficultyTag = (d: Difficulty) => h('span', { class: `difficulty-tag ${d}` }, t().difficulty.names[d])

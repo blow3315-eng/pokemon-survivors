@@ -153,7 +153,7 @@ const OUTCOME_COLORS = {
 type Font = 'title' | 'body'
 
 /** Cubic 11 draws the Chinese text the Latin pixel fonts have no glyphs for (see `ui/style.css`). */
-const FAMILY = { title: '"Jersey 10", VT323, "Cubic 11"', body: '"Jersey 15", VT323, "Cubic 11"' } as const satisfies Record<Font, string>
+const FAMILY = { title: '"Jersey 10", VT323, "Galmuri11", "Cubic 11"', body: '"Jersey 15", VT323, "Galmuri11", "Cubic 11"' } as const satisfies Record<Font, string>
 
 /**
  * The card's type styles. A pixel font only comes out with even strokes at

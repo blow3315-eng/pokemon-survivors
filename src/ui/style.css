@@ -10,6 +10,25 @@
   unicode-range: U+2E80-2FDF, U+3000-303F, U+3100-312F, U+31A0-31BF, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 
+/*
+ * Korean: Galmuri11 Bold (public/fonts/galmuri, OFL in its OFL.txt), a Hangul pixel font beside Jersey, which has
+ * no Hangul. Its unicode-range is Hangul only, so it's never downloaded for the other languages.
+ */
+@font-face {
+  font-family: 'Galmuri11';
+  src: url('/fonts/galmuri/Galmuri11-Bold.woff2') format('woff2');
+  font-display: swap;
+  /* Galmuri fills more of the em than Jersey: this keeps Hangul at Jersey's height. */
+  size-adjust: 82%;
+  unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF;
+}
+
+/* Korean breaks lines between words, never inside one. */
+:lang(ko) body {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
 :root {
   /* UI size (Settings → Jogo, ui/uiScale.ts): #ui is drawn zoomed by this. */
   --ui-zoom: 1;
@@ -24,8 +43,8 @@
   /* A `.box`'s outline: the kit's dark ink, colored by what overrides it (a shiny's gold, Halloween's orange). */
   --frame: #1b2040;
   /* VT323 only fills in what Jersey lacks: ₽ and ↑ ↓, at Jersey's capital height. */
-  --title: 'Jersey 10', 'VT323', 'Cubic 11', monospace;
-  --body: 'Jersey 15', 'VT323', 'Cubic 11', monospace;
+  --title: 'Jersey 10', 'VT323', 'Galmuri11', 'Cubic 11', monospace;
+  --body: 'Jersey 15', 'VT323', 'Galmuri11', 'Cubic 11', monospace;
   /*
    * How far iOS laid a cold-started home screen app out short of its screen (ui/uiScale.ts, `syncLaunchGap`), 0
    * everywhere else: the fixed layers stretch down by it, and it stands in for the top safe area iOS read as 0.

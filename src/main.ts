@@ -185,7 +185,7 @@ import { denToast, dressBanner, raidBanner, shardToast, teraStrip } from './ui/t
 import { celebrateShop, createTitleScene, drawTitleScene, meetPartner, revealShopkeeper, sceneAt, stepTitleScene, visitPlaza } from './render/titleScene'
 import { festivalSprites, KECLEON_DEX, type PlazaFestival, type ShopLevel } from './render/plaza'
 import { weatherIcon } from './render/weather'
-import { formatDay, formatPokeDollars, loadLocale, locale, LOCALES, t, type Messages } from './i18n'
+import { formatDay, formatPokeDollars, GAME_LOCALES, gameLocale, loadLocale, t, type Messages } from './i18n'
 import { h, later, rich } from './ui/dom'
 import { clearRunSave, peekRunSave, takeRunSave, writeRunSave, type RunSaveInfo } from './runSave'
 import { setActivePad } from './ui/inputLabels'
@@ -2460,9 +2460,9 @@ const syncMarkerInsets = () => {
 
 /** Settings from the pause menu. The HUD reads its labels once, so a language switch rebuilds it. */
 const runSettings = (r: Run, back: () => void) => {
-  const before = locale()
+  const before = gameLocale()
   return openSettings(ui, input, () => {
-    if (locale() !== before) {
+    if (gameLocale() !== before) {
       r.hud.dispose()
       r.hud = r.coop ? coopRunHud(r.coop) : runHud(r.game)
     }
@@ -5247,7 +5247,7 @@ const boot = () => {
   const identifyAccount = () => identify(accountUserId(), accountHandle())
   identifyAccount()
   onAccountChange(identifyAccount)
-  document.documentElement.lang = LOCALES[locale()].tag
+  document.documentElement.lang = GAME_LOCALES[gameLocale()].tag
   // Someone's link (`?ref=`, a profile): remember who brought this device, before anything reads the URL.
   captureRef()
   const shared = rankingEnabled ? parseHandle(new URLSearchParams(location.search).get(PROFILE_PARAM)) : null
@@ -5316,7 +5316,7 @@ const boot = () => {
 
 detectKeyLayout()
 // Nothing reads `t()` until the shown language has landed (see `src/i18n`).
-void loadLocale(locale()).then(boot)
+void loadLocale(gameLocale()).then(boot)
 
 /** Dev: places a map event `dx`, `dy` px from the player, e.g. `ps.event('chest')`. */
 const devEvent = (kind: MapEventKind, dx = 70, dy = 0) => {
