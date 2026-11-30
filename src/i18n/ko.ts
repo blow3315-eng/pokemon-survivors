@@ -1,11 +1,16 @@
 import { en } from './en'
 import { KO_CORE } from './ko/core'
 import { KO_DATA } from './ko/data'
+import { KO_FORK_NAMES_1 } from './ko/forkNames1'
+import { KO_FORK_NAMES_2 } from './ko/forkNames2'
 import { KO_MOVE_DESCS_1 } from './ko/moveDescs1'
 import { KO_MOVE_DESCS_2 } from './ko/moveDescs2'
 import { KO_MOVE_DESCS_3 } from './ko/moveDescs3'
+import { KO_FAMILIES } from './ko/families'
 import { KO_LEGENDS } from './ko/legends'
 import { KO_MISSIONS } from './ko/missions'
+import { KO_MOVE_LINES_1 } from './ko/moveLines1'
+import { KO_MOVE_LINES_2 } from './ko/moveLines2'
 import { KO_RUN } from './ko/run'
 import { KO_PLAZA, KO_SHOP } from './ko/shop'
 import { KO_SPECIALS } from './ko/specials'
@@ -21,26 +26,42 @@ import type { Messages } from './pt'
  */
 
 /** A part of the messages: any key may be left out, at any depth. */
-export type KoPart<T> = T extends (...args: never[]) => unknown ? T : T extends readonly unknown[] ? T : T extends object ? { readonly [K in keyof T]?: KoPart<T[K]> } : T
+export type KoPart<T> = T extends (...args: never[]) => unknown
+  ? T
+  : T extends readonly (infer E)[]
+    ? T | { readonly [i: number]: KoPart<E> }
+    : T extends object
+      ? { readonly [K in keyof T]?: KoPart<T[K]> }
+      : T
 
 const isPlain = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
-/** `base` with `over` laid on it, key by key (arrays and functions are replaced whole). */
+/** `base` with `over` laid on it, key by key (functions and arrays given whole are replaced; an array keyed by index is laid item by item). */
 const overlay = <T>(base: T, over: KoPart<T> | undefined): T => {
+  if (Array.isArray(base) && isPlain(over)) {
+    const at: Record<string, unknown> = over
+    return base.map((x: unknown, i) => (at[i] === undefined ? x : overlay(x, at[i] as KoPart<unknown>))) as T
+  }
   if (!isPlain(base) || !isPlain(over)) return (over ?? base) as T
   const out: Record<string, unknown> = { ...base }
   for (const [k, v] of Object.entries(over)) if (v !== undefined) out[k] = overlay(out[k], v as KoPart<unknown>)
   return out as T
 }
 
-const PARTS: readonly KoPart<Messages>[] = [KO_CORE, KO_RUN, KO_DATA, KO_SPECIALS, KO_WORLD, KO_SHOP, KO_PLAZA, KO_MISSIONS, KO_LEGENDS]
+const PARTS: readonly KoPart<Messages>[] = [KO_CORE, KO_RUN, KO_DATA, KO_SPECIALS, KO_WORLD, KO_SHOP, KO_PLAZA, KO_MISSIONS, KO_LEGENDS, KO_FAMILIES]
 
 type Fork = { readonly fork: readonly { readonly name: string; readonly desc: string }[] }
 
-/** An upgrade line in Korean where `koMoveLines.ts` can read it (a fork's two descriptions too). */
+/** Fork names and the lines read whole (those `koMoveLines.ts` can't read phrase by phrase), by their English. */
+const FORK_NAMES: Readonly<Record<string, string>> = { ...KO_FORK_NAMES_1, ...KO_FORK_NAMES_2 }
+const WHOLE_LINES: Readonly<Record<string, string>> = { ...KO_MOVE_LINES_1, ...KO_MOVE_LINES_2 }
+
+const line = (s: string) => WHOLE_LINES[s] ?? koMoveLine(s) ?? s
+
+/** An upgrade line in Korean (a fork's names and descriptions too). */
 const upgradeLine = (u: unknown): unknown => {
-  if (typeof u === 'string') return koMoveLine(u) ?? u
-  if (isPlain(u) && Array.isArray(u.fork)) return { fork: (u as Fork).fork.map((f) => ({ name: f.name, desc: koMoveLine(f.desc) ?? f.desc })) }
+  if (typeof u === 'string') return line(u)
+  if (isPlain(u) && Array.isArray(u.fork)) return { fork: (u as Fork).fork.map((f) => ({ name: FORK_NAMES[f.name] ?? f.name, desc: line(f.desc) })) }
   return u
 }
 
