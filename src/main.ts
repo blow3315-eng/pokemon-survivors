@@ -312,6 +312,9 @@ import { parseLoadout, parseSettings, type CoopPick } from './coop/start'
 import { countFinale, mythicalHunt } from './game/mythicalHunt'
 import { jitGoesStale } from './staleJit'
 import { MYTHICAL_PITY } from './data/waves'
+import { registerOfflineCache } from './offlineCache'
+
+registerOfflineCache()
 
 /** Fixed simulation step: the replays the ranking re-simulates count on it. */
 const STEP = TICK
