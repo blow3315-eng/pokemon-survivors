@@ -1,0 +1,53 @@
+name: Cloudflare Pages
+
+# The fork's copy of the game on Cloudflare Pages (https://pokemon-survivors-barum.pages.dev), which has no
+# request rate limit for a classroom behind one school address. Needs the repository secrets
+# CLOUDFLARE_API_TOKEN (Cloudflare Pages: Edit) and CLOUDFLARE_ACCOUNT_ID; without them it does nothing.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-pages
+  cancel-in-progress: true
+
+env:
+  PROJECT: pokemon-survivors-barum
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Check the secrets
+        id: keys
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "No Cloudflare secrets: skipping."; fi
+      - if: steps.keys.outputs.ok == 'true'
+        uses: actions/checkout@v4
+      - if: steps.keys.outputs.ok == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.keys.outputs.ok == 'true'
+        run: npm ci
+      - if: steps.keys.outputs.ok == 'true'
+        run: npx vite build
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+      - if: steps.keys.outputs.ok == 'true'
+        name: Create the project (once)
+        run: npx --yes wrangler@4 pages project create "$PROJECT" --production-branch main || true
+      - if: steps.keys.outputs.ok == 'true'
+        name: Deploy
+        run: |
+          echo "files: $(find dist -type f | wc -l)"
+          npx --yes wrangler@4 pages deploy dist --project-name "$PROJECT" --branch main --commit-dirty=true
